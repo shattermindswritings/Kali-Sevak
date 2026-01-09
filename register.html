@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kali - User Registration</title>
+  <meta name="description" content="Kali Emergency Assistance - user registration" />
+  <style>
+    :root{
+      --red:#e74c3c;
+      --red-dark:#c0392b;
+      --muted:#777;
+      --bg:#fff;
+      --card:#f8f9fa;
+      --max-width:700px;
+    }
+    body{
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+      background:#f3f4f6;
+      color:#222;
+      margin:0;
+      line-height:1.4;
+    }
+    header, footer{ text-align:center; padding:1rem; }
+    header h1{ margin:.2rem 0; letter-spacing:1px; }
+    .register-container{
+      max-width:var(--max-width);
+      margin:2.5rem auto;
+      padding:1.5rem;
+      background:var(--bg);
+      border-radius:8px;
+      box-shadow:0 2px 15px rgba(0,0,0,.06);
+    }
+    .register-heading{ text-align:center; margin-bottom:1.25rem; }
+    .form-section{ margin-bottom:1.5rem; padding-bottom:1rem; border-bottom:1px solid #eee; }
+    .form-section h3{ color:var(--red); margin:0 0 .75rem 0; }
+    .form-row{ display:flex; flex-wrap:wrap; gap:12px; margin-bottom:.75rem; }
+    .form-group{ flex:1 1 200px; min-width:150px; display:flex; flex-direction:column; }
+    label{ margin-bottom:.35rem; font-size:.95rem; }
+    input[type="text"], input[type="email"], input[type="tel"], input[type="password"], input[type="date"], select, textarea{
+      padding:.5rem .6rem; border:1px solid #ddd; border-radius:6px; font-size:1rem;
+      background:#fff; outline:none;
+    }
+    textarea{ resize:vertical; min-height:72px; }
+    .upload-area{
+      border:2px dashed #ddd; border-radius:6px; padding:1rem; text-align:center; cursor:pointer;
+      background:transparent; transition:background-color .15s;
+    }
+    .upload-area:focus-within, .upload-area:hover{ background:#fafafa; }
+    .file-input{ display:none; }
+    .uploaded-file{ display:flex; align-items:center; gap:.6rem; padding:.5rem; background:var(--card); border-radius:6px; margin-top:.5rem; }
+    .remove-file{ background:var(--red); color:#fff; border:none; padding:.35rem .6rem; border-radius:6px; cursor:pointer; }
+    .register-button{ width:100%; padding:.95rem; background:var(--red); color:#fff; border:none; border-radius:6px; font-size:1rem; cursor:pointer; }
+    .register-button:disabled{ opacity:.6; cursor:not-allowed; }
+    .login-link{ text-align:center; margin-top:12px; }
+    .login-link a{ color:#3498db; text-decoration:none; }
+    .sr-only{ position:absolute!important; height:1px; width:1px; overflow:hidden; clip:rect(1px,1px,1px,1px); white-space:nowrap; }
+    .error{ color:#b00020; font-size:.95rem; margin-top:.35rem; }
+    .note{ color:var(--muted); font-size:.9rem; margin-top:.4rem; }
+    .pw-strength{ height:8px; border-radius:4px; background:#eee; overflow:hidden; margin-top:.5rem; }
+    .pw-strength > i{ display:block; height:100%; width:0%; background:linear-gradient(90deg,#ffb86b,#28c76f); transition:width .18s ease; }
+    @media (max-width:520px){ .form-row{ gap:8px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>KALI SEVAK</h1>
+    <p>Emergency Assistance Platform Prototype</p>
+  </header>
+
+  <main>
+    <section class="register-container" aria-labelledby="register-title">
+      <div class="register-heading">
+        <h2 id="register-title">User Registration</h2>
+        <p>Create an account to access emergency services</p>
+      </div>
+
+      <!-- Server integration: method/action are placeholders; we POST via fetch below -->
+      <form id="user-registration" enctype="multipart/form-data" novalidate>
+        <div class="form-section" aria-labelledby="personal-info">
+          <h3 id="personal-info">Personal Information</h3>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="first-name">First name</label>
+              <input id="first-name" name="first_name" type="text" autocomplete="given-name" required aria-required="true" />
+              <div id="first-name-error" class="error" role="alert" aria-live="polite"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="last-name">Last name</label>
+              <input id="last-name" name="last_name" type="text" autocomplete="family-name" required aria-required="true" />
+              <div id="last-name-error" class="error" role="alert" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="date-of-birth">Date of birth</label>
+              <input id="date-of-birth" name="dob" type="date" required aria-required="true" />
+            </div>
+
+            <div class="form-group">
+              <label for="gender">Gender</label>
+              <select id="gender" name="gender" required aria-required="true">
+                <option value="">Select</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="non-binary">Non-binary</option>
+                <option value="prefer-not-to-say">Prefer not to say</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section" aria-labelledby="contact-info">
+          <h3 id="contact-info">Contact Information</h3>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" autocomplete="email" required aria-required="true" />
+              <div id="email-error" class="error" role="alert" aria-live="polite"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="phone">Phone number</label>
+              <input id="phone" name="phone" type="tel" inputmode="tel" placeholder="+1-555-555-5555" required aria-required="true" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group" style="flex:1 1 100%;">
+              <label for="address">Address</label>
+              <input id="address" name="address" type="text" autocomplete="street-address" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="city">City</label>
+              <input id="city" name="city" type="text" required />
+            </div>
+
+            <div class="form-group">
+              <label for="zip">ZIP / Postal code</label>
+              <input id="zip" name="zip" type="text" pattern="^[A-Za-z0-9 -]{3,10}$" title="ZIP / postal code" required />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section" aria-labelledby="emergency-contact">
+          <h3 id="emergency-contact">Emergency Contact</h3>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="emergency-name">Contact name</label>
+              <input id="emergency-name" name="emergency_name" type="text" required />
+            </div>
+
+            <div class="form-group">
+              <label for="emergency-relation">Relationship</label>
+              <input id="emergency-relation" name="emergency_relation" type="text" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="emergency-phone">Contact phone</label>
+              <input id="emergency-phone" name="emergency_phone" type="tel" required />
+            </div>
+
+            <div class="form-group">
+              <label for="emergency-email">Contact email (optional)</label>
+              <input id="emergency-email" name="emergency_email" type="email" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section" aria-labelledby="medical-info">
+          <h3 id="medical-info">Medical Information</h3>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="blood-type">Blood type</label>
+              <select id="blood-type" name="blood_type">
+                <option value="">Select</option>
+                <option value="a+">A+</option>
+                <option value="a-">A-</option>
+                <option value="b+">B+</option>
+                <option value="b-">B-</option>
+                <option value="ab+">AB+</option>
+                <option value="ab-">AB-</option>
+                <option value="o+">O+</option>
+                <option value="o-">O-</option>
+                <option value="unknown">Unknown</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="allergies">Allergies</label>
+              <input id="allergies" name="allergies" type="text" placeholder="Separate with commas" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="medical-conditions">Medical conditions</label>
+            <textarea id="medical-conditions" name="medical_conditions" placeholder="List any existing medical conditions"></textarea>
+          </div>
+        </div>
+
+        <div class="form-section" aria-labelledby="documents">
+          <h3 id="documents">Upload ID & Documents</h3>
+
+          <div class="form-row" style="flex-direction:column;">
+            <label class="upload-area" id="id-upload-area" for="id-document" tabindex="0" aria-describedby="id-note">
+              <span>Upload identification (ID card, driver's license, passport)</span>
+              <div class="note" id="id-note">Allowed: .jpg .jpeg .png .pdf — max 5 MB</div>
+              <input id="id-document" name="id_document" class="file-input" type="file" accept=".jpg,.jpeg,.png,.pdf" aria-label="Identification document" />
+            </label>
+            <div id="id-preview" class="file-preview" aria-live="polite"></div>
+
+            <label class="upload-area" id="additional-upload-area" for="medical-document" tabindex="0" aria-describedby="medical-note" style="margin-top:.6rem;">
+              <span>Upload medical documents or prescriptions (optional)</span>
+              <div class="note" id="medical-note">Allowed: .jpg .jpeg .png .pdf — max 5 MB</div>
+              <input id="medical-document" name="medical_document" class="file-input" type="file" accept=".jpg,.jpeg,.png,.pdf" aria-label="Medical document" />
+            </label>
+            <div id="medical-preview" class="file-preview" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="form-section" aria-labelledby="account-info">
+          <h3 id="account-info">Account Information</h3>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="password">Password</label>
+              <input id="password" name="password" type="password" autocomplete="new-password" required aria-required="true" />
+              <div class="pw-strength" aria-hidden="true"><i id="pw-bar"></i></div>
+              <div class="note">Use a strong password (min 8 characters, mix letters, numbers & symbols).</div>
+            </div>
+
+            <div class="form-group">
+              <label for="confirm-password">Confirm password</label>
+              <input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" required aria-required="true" />
+              <div id="confirm-error" class="error" role="alert" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+
+        <button id="submit-btn" class="register-button" type="submit">Create Account</button>
+
+        <div class="login-link">
+          <p>Already have an account? <a href="login.html">Login</a></p>
+        </div>
+      </form>
+
+      <div id="form-status" role="status" aria-live="polite" style="margin-top:.75rem;"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Kali Emergency Platform &copy; 2026</p>
+    <p>Providing safety and assistance in times of need</p>
+  </footer>
+
+  <script>
+    (function(){
+      const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
+      const idInput = document.getElementById('id-document');
+      const medInput = document.getElementById('medical-document');
+      const idPreview = document.getElementById('id-preview');
+      const medPreview = document.getElementById('medical-preview');
+      const form = document.getElementById('user-registration');
+      const pw = document.getElementById('password');
+      const confirmPw = document.getElementById('confirm-password');
+      const pwBar = document.getElementById('pw-bar');
+      const statusEl = document.getElementById('form-status');
+      const submitBtn = document.getElementById('submit-btn');
+
+      // Utility: render file preview (image thumbnail or generic file)
+      function renderFilePreview(file, container){
+        container.innerHTML = '';
+        if(!file) return;
+        if(file.size > MAX_FILE_BYTES){
+          const err = document.createElement('div');
+          err.className = 'error';
+          err.textContent = 'File is too large (max 5 MB).';
+          container.appendChild(err);
+          return;
+        }
+
+        const row = document.createElement('div');
+        row.className = 'uploaded-file';
+        const info = document.createElement('div');
+        info.style.flex = '1';
+        const nameP = document.createElement('p');
+        nameP.textContent = `${file.name} — ${(file.size/1024).toFixed(1)} KB`;
+        nameP.style.margin = 0;
+
+        if(file.type.startsWith('image/')){
+          const img = document.createElement('img');
+          img.style.maxWidth = '64px';
+          img.style.maxHeight = '64px';
+          img.style.objectFit = 'cover';
+          img.style.borderRadius = '4px';
+          // create image preview
+          const reader = new FileReader();
+          reader.onload = function(e){
+            img.src = e.target.result;
+          };
+          reader.readAsDataURL(file);
+          row.appendChild(img);
+        } else {
+          const icon = document.createElement('div');
+          icon.textContent = '📄';
+          icon.style.fontSize = '32px';
+          row.appendChild(icon);
+        }
+
+        info.appendChild(nameP);
+        row.appendChild(info);
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'remove-file';
+        removeBtn.textContent = 'Remove';
+        removeBtn.addEventListener('click', function(){
+          container.innerHTML = '';
+          // clear the underlying input
+          if(container === idPreview) idInput.value = '';
+          if(container === medPreview) medInput.value = '';
+        });
+        row.appendChild(removeBtn);
+        container.appendChild(row);
+      }
+
+      idInput.addEventListener('change', (e) => {
+        const f = e.target.files[0];
+        renderFilePreview(f, idPreview);
+      });
+      medInput.addEventListener('change', (e) => {
+        const f = e.target.files[0];
+        renderFilePreview(f, medPreview);
+      });
+
+      // keyboard accessibility for upload areas: focus label triggers file input automatically
+      document.querySelectorAll('.upload-area').forEach(area => {
+        area.addEventListener('keydown', e => {
+          if(e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            const input = area.querySelector('.file-input');
+            if(input) input.click();
+          }
+        });
+      });
+
+      // simple password strength scoring (client-side indicator only)
+      function passwordScore(s){
+        if(!s) return 0;
+        let score = 0;
+        if(s.length >= 8) score += 1;
+        if(/[A-Z]/.test(s)) score += 1;
+        if(/[0-9]/.test(s)) score += 1;
+        if(/[^A-Za-z0-9]/.test(s)) score += 1;
+        if(s.length >= 12) score += 1;
+        return score; // 0..5
+      }
+      function updatePwBar(){
+        const sc = passwordScore(pw.value);
+        const pct = (sc / 5) * 100;
+        pwBar.style.width = pct + '%';
+      }
+      pw.addEventListener('input', updatePwBar);
+      pw.addEventListener('blur', updatePwBar);
+
+      // basic client-side validation helpers
+      function setError(id, msg){
+        const el = document.getElementById(id);
+        if(el) el.textContent = msg || '';
+      }
+
+      form.addEventListener('submit', async function(e){
+        e.preventDefault();
+        // clear status
+        statusEl.textContent = '';
+
+        // client-side checks
+        if(pw.value !== confirmPw.value){
+          setError('confirm-error', 'Passwords do not match');
+          confirmPw.focus();
+          return;
+        } else {
+          setError('confirm-error', '');
+        }
+        if(pw.value.length < 8){
+          setError('confirm-error', 'Password must be at least 8 characters');
+          pw.focus();
+          return;
+        }
+
+        // Validate file sizes
+        const idFile = idInput.files[0];
+        const medFile = medInput.files[0];
+        if(idFile && idFile.size > MAX_FILE_BYTES){
+          setError('first-name-error','ID file is too large (max 5 MB).');
+          idInput.focus();
+          return;
+        }
+        if(medFile && medFile.size > MAX_FILE_BYTES){
+          setError('first-name-error','Medical file is too large (max 5 MB).');
+          medInput.focus();
+          return;
+        }
+        // disable submit to prevent duplicate
+        submitBtn.disabled = true;
+        statusEl.textContent = 'Submitting…';
+
+        // Build FormData (do not persist passwords in localStorage)
+        const fd = new FormData(form);
+
+        // Example: POST to server endpoint; replace URL with your backend route
+        try {
+          const resp = await fetch('/api/register', {
+            method: 'POST',
+            body: fd,
+            credentials: 'same-origin'
+          });
+
+          if(!resp.ok){
+            const text = await resp.text();
+            statusEl.textContent = 'Registration failed: ' + (text || resp.statusText);
+            submitBtn.disabled = false;
+            return;
+          }
+
+          // If server returns JSON with minimal profile
+          const data = await resp.json().catch(()=>null);
+
+          // Do NOT store sensitive data in localStorage. If you need lightweight flags, store non-sensitive tokens only.
+          // Example: store a non-sensitive "just-registered" flag (optional).
+          try{ localStorage.removeItem('kali_user_data'); }catch(e){ /* ignore */ }
+
+          statusEl.textContent = 'Registration successful. Redirecting…';
+          // Redirect to dashboard or login — server should return the correct location or token
+          window.location.href = data && data.redirect || '/index.html';
+        } catch (err){
+          statusEl.textContent = 'Network error: could not submit registration.';
+          console.error(err);
+          submitBtn.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
